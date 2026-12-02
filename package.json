@@ -33,10 +33,10 @@
   },
   "scripts": {
     "build": "npm run build:library && npm run build:docs",
-    "build:docs": "node scripts/sync-docs-assets.mjs && vitepress build docs",
+    "build:docs": "npm run docs:assets && vitepress build docs",
     "build:library": "tsup src/index.ts --format esm --dts --clean",
     "check": "npm run format && npm run lint && npm run typecheck && npm run test:coverage && npm run dry && npm run mutate && npm run build",
-    "dev": "vitepress dev docs",
+    "dev": "npm run docs:assets && vitepress dev docs",
     "dry": "slophammer-ts dry .",
     "format": "prettier --check AGENTS.md README.md \"docs/*.md\" fixtures schemas src tests *.json *.mjs *.ts *.yml",
     "format:write": "prettier --write AGENTS.md README.md \"docs/*.md\" fixtures schemas src tests *.json *.mjs *.ts *.yml",
@@ -47,7 +47,8 @@
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "typecheck": "tsc --noEmit",
-    "test:package": "prettier --check scripts/check-package.mjs scripts/package-consumer.mjs scripts/package-consumer.mts && node scripts/check-package.mjs"
+    "test:package": "prettier --check scripts/check-package.mjs scripts/package-consumer.mjs scripts/package-consumer.mts && node scripts/check-package.mjs",
+    "docs:assets": "node scripts/sync-docs-assets.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1",

@@ -64,3 +64,11 @@ a capability. An unmet requirement fails without selecting another account,
 model, provider, or runtime.
 
 [Read the complete resolution rules](./resolution-v2.md).
+
+## Refresh downloads during local preview
+
+`npm run dev` and `npm run build:docs` both generate downloads from the
+canonical schemas and fixtures before starting VitePress. After editing a schema
+or example fixture during development, run `npm run docs:assets` and refresh the
+browser, or restart the dev server. Markdown changes keep using the existing
+VitePress watcher.
