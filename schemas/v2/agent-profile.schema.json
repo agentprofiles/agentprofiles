@@ -630,19 +630,31 @@
                         }
                       },
                       "then": {
-                        "required": ["schema"]
+                        "required": ["schema"],
+                        "properties": {
+                          "schema": {}
+                        }
                       },
                       "else": {
                         "not": {
                           "anyOf": [
                             {
-                              "required": ["schema"]
+                              "required": ["schema"],
+                              "properties": {
+                                "schema": {}
+                              }
                             },
                             {
-                              "required": ["name"]
+                              "required": ["name"],
+                              "properties": {
+                                "name": {}
+                              }
                             },
                             {
-                              "required": ["strict"]
+                              "required": ["strict"],
+                              "properties": {
+                                "strict": {}
+                              }
                             }
                           ]
                         }
@@ -748,13 +760,25 @@
                 {
                   "required": ["tokens"],
                   "not": {
-                    "required": ["contextFraction"]
+                    "required": ["contextFraction"],
+                    "properties": {
+                      "contextFraction": {}
+                    }
+                  },
+                  "properties": {
+                    "tokens": {}
                   }
                 },
                 {
                   "required": ["contextFraction"],
                   "not": {
-                    "required": ["tokens"]
+                    "required": ["tokens"],
+                    "properties": {
+                      "tokens": {}
+                    }
+                  },
+                  "properties": {
+                    "contextFraction": {}
                   }
                 }
               ]
@@ -784,13 +808,22 @@
                 "not": {
                   "anyOf": [
                     {
-                      "required": ["trigger"]
+                      "required": ["trigger"],
+                      "properties": {
+                        "trigger": {}
+                      }
                     },
                     {
-                      "required": ["instructions"]
+                      "required": ["instructions"],
+                      "properties": {
+                        "instructions": {}
+                      }
                     },
                     {
-                      "required": ["maxOutputTokens"]
+                      "required": ["maxOutputTokens"],
+                      "properties": {
+                        "maxOutputTokens": {}
+                      }
                     }
                   ]
                 }
@@ -805,7 +838,10 @@
                 }
               },
               "then": {
-                "required": ["instructions"]
+                "required": ["instructions"],
+                "properties": {
+                  "instructions": {}
+                }
               }
             }
           ]
@@ -920,16 +956,28 @@
                 "not": {
                   "anyOf": [
                     {
-                      "required": ["threshold"]
+                      "required": ["threshold"],
+                      "properties": {
+                        "threshold": {}
+                      }
                     },
                     {
-                      "required": ["prefixPaddingMs"]
+                      "required": ["prefixPaddingMs"],
+                      "properties": {
+                        "prefixPaddingMs": {}
+                      }
                     },
                     {
-                      "required": ["silenceDurationMs"]
+                      "required": ["silenceDurationMs"],
+                      "properties": {
+                        "silenceDurationMs": {}
+                      }
                     },
                     {
-                      "required": ["endpointingMs"]
+                      "required": ["endpointingMs"],
+                      "properties": {
+                        "endpointingMs": {}
+                      }
                     }
                   ]
                 }
@@ -947,13 +995,22 @@
                 "not": {
                   "anyOf": [
                     {
-                      "required": ["threshold"]
+                      "required": ["threshold"],
+                      "properties": {
+                        "threshold": {}
+                      }
                     },
                     {
-                      "required": ["prefixPaddingMs"]
+                      "required": ["prefixPaddingMs"],
+                      "properties": {
+                        "prefixPaddingMs": {}
+                      }
                     },
                     {
-                      "required": ["silenceDurationMs"]
+                      "required": ["silenceDurationMs"],
+                      "properties": {
+                        "silenceDurationMs": {}
+                      }
                     }
                   ]
                 }
@@ -971,7 +1028,10 @@
                 "not": {
                   "anyOf": [
                     {
-                      "required": ["endpointingMs"]
+                      "required": ["endpointingMs"],
+                      "properties": {
+                        "endpointingMs": {}
+                      }
                     }
                   ]
                 }

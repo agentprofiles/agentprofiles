@@ -32,12 +32,6 @@ const profileValidator = requireValidator(
 const registryValidator = requireValidator(
   "https://agentprofiles.io/schemas/v1/registry.schema.json",
 );
-const profileV2Validator = requireValidator(
-  "https://agentprofiles.io/schemas/v2/agent-profile.schema.json",
-);
-const registryV2Validator = requireValidator(
-  "https://agentprofiles.io/schemas/v2/registry.schema.json",
-);
 
 export {
   agentProfileSchema,
@@ -47,14 +41,26 @@ export {
 };
 
 export function validateAgentProfileV2(value: unknown): AgentProfileV2Resource {
-  validate(profileV2Validator, value, "Invalid Agent Profile v2");
+  validate(
+    requireValidator(
+      "https://agentprofiles.io/schemas/v2/agent-profile.schema.json",
+    ),
+    value,
+    "Invalid Agent Profile v2",
+  );
   return value as AgentProfileV2Resource;
 }
 
 export function validateAgentProfileRegistryV2(
   value: unknown,
 ): AgentProfileV2Registry {
-  validate(registryV2Validator, value, "Invalid Agent Profile v2 registry");
+  validate(
+    requireValidator(
+      "https://agentprofiles.io/schemas/v2/registry.schema.json",
+    ),
+    value,
+    "Invalid Agent Profile v2 registry",
+  );
   return value as AgentProfileV2Registry;
 }
 
