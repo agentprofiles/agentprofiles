@@ -46,7 +46,8 @@
     "slophammer": "slophammer-ts check . --format json",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test:package": "prettier --check scripts/check-package.mjs scripts/package-consumer.mjs scripts/package-consumer.mts && node scripts/check-package.mjs"
   },
   "dependencies": {
     "ajv": "^8.17.1",

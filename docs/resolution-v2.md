@@ -153,3 +153,13 @@ Then the owning adapters apply native field semantics and preserve their
 existing clamping, omission, errors, and lifecycle. This library does not merge
 native owner fields or execute a provider request. Complete runtime and
 rendered-prompt parity remain separate integration requirements.
+
+## Installed-package qualification
+
+After the existing checks and build, CI runs `npm run test:package`. This packs
+and installs the package into a temporary consumer, checks the installed types
+and schema files, and exercises v1 isolation, v2 resolution, and owner
+provenance in Node and the pinned OpenClaw Bun runtime. The proof records both
+the PR head and the checked-out tree, which can be a GitHub merge commit. CI
+retains the archive and its integrity proof for one day for integration testing.
+This does not publish a package or establish runtime-adapter support.
