@@ -33,7 +33,7 @@
   },
   "scripts": {
     "build": "npm run build:library && npm run build:docs",
-    "build:docs": "vitepress build docs",
+    "build:docs": "node scripts/sync-docs-assets.mjs && vitepress build docs",
     "build:library": "tsup src/index.ts --format esm --dts --clean",
     "check": "npm run format && npm run lint && npm run typecheck && npm run test:coverage && npm run dry && npm run mutate && npm run build",
     "dev": "vitepress dev docs",
