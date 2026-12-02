@@ -160,6 +160,10 @@ After the existing checks and build, CI runs `npm run test:package`. This packs
 and installs the package into a temporary consumer, checks the installed types
 and schema files, and exercises v1 isolation, v2 resolution, and owner
 provenance in Node and the pinned OpenClaw Bun runtime. The proof records both
-the PR head and the checked-out tree, which can be a GitHub merge commit. CI
-retains the archive and its integrity proof for one day for integration testing.
-This does not publish a package or establish runtime-adapter support.
+the PR head and the checked-out tree, which can be a GitHub merge commit. It
+compares the library source, schemas, build and npm configuration, dependency
+manifests, README, and license with the PR head before packing. The proof lists
+the exact paths checked; this is input equality, not a claim of byte-identical
+archives from separate builds. CI retains the archive and its integrity proof
+for one day for integration testing. This does not publish a package or
+establish runtime-adapter support.

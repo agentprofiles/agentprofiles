@@ -59,6 +59,23 @@ async function stageBun() {
 try {
   await rm(output, { recursive: true, force: true });
   run("git", ["diff", "--quiet", "HEAD"]);
+  const checkoutSha = run("git", ["rev-parse", "HEAD"]);
+  const headSha = process.env.SOURCE_HEAD_SHA ?? checkoutSha;
+  const packageInputPaths = [
+    "src",
+    "schemas",
+    "package.json",
+    "package-lock.json",
+    "tsconfig.json",
+    "tsup.config.*",
+    "README*",
+    "LICENSE*",
+    ".npmignore",
+    ".npmrc",
+    ".gitignore",
+    ".github/workflows/ci.yml",
+  ];
+  run("git", ["diff", "--quiet", headSha, "--", ...packageInputPaths]);
   const packDirectory = join(scratch, "pack");
   const consumer = join(scratch, "consumer");
   await mkdir(packDirectory);
@@ -139,8 +156,10 @@ try {
     );
   }
   const proof = {
-    headSha: process.env.SOURCE_HEAD_SHA ?? run("git", ["rev-parse", "HEAD"]),
-    checkoutSha: run("git", ["rev-parse", "HEAD"]),
+    headSha,
+    checkoutSha,
+    packageInputsMatchHead: true,
+    packageInputPaths,
     filename: pack.filename,
     integrity: pack.integrity,
     sha256: createHash("sha256")
