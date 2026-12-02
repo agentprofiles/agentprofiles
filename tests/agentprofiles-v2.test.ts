@@ -97,21 +97,30 @@ describe("v2 resource conformance", () => {
         AgentProfilesError,
       );
     }
+  });
+
+  it("exposes closed typed fields on authored children", () => {
     const child = parseAgentProfileV2Yaml(fixture("valid/realtime-child.yaml"));
-    const voice: string | undefined =
-      child.spec.common?.behavior?.realtime?.voice;
+    const realtime = child.spec.common?.behavior?.realtime;
+    const voice: string | undefined = realtime?.voice;
     expect(voice).toBe("coral");
     // @ts-expect-error Portable fields are closed, so misspellings must fail typechecking.
-    expect(child.spec.common?.behavior?.realtime?.voic).toBeUndefined();
+    expect(realtime?.voic).toBeUndefined();
+  });
+
+  it("exposes the required mode after resolved validation", () => {
+    const child = parseAgentProfileV2Yaml(fixture("valid/realtime-child.yaml"));
     const resolved = validateResolvedAgentProfileV2({
       ...child,
       spec: {
-        common: { behavior: { realtime: { mode: "conversation", voice } } },
+        common: {
+          behavior: { realtime: { mode: "conversation", voice: "coral" } },
+        },
       },
     });
-    if (resolved.spec.common?.behavior?.realtime) {
-      const mode: "conversation" | "delegation" =
-        resolved.spec.common.behavior.realtime.mode;
+    const realtime = resolved.spec.common?.behavior?.realtime;
+    if (realtime) {
+      const mode: "conversation" | "delegation" = realtime.mode;
       expect(mode).toBe("conversation");
     }
   });
