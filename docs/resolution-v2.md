@@ -10,13 +10,14 @@ The v2 resolver works on decoded resources. It prepares an immutable registry,
 selects one applicable leaf, and resolves its portable fields. Native owner
 sections remain ordered raw data for the owning adapter.
 
-These APIs are source additions. They do not imply a published npm release. The
-host still owns filesystem loading, native adapters, credentials, and execution.
+These APIs require package version 0.2.0 or later. If that version is not yet
+available from npm, build the source revision. The host still owns filesystem
+loading, native adapters, credentials, and execution.
 
 ## Prepare once
 
 ```ts
-import { prepareAgentProfileRegistryV2 } from "./dist/index.js";
+import { prepareAgentProfileRegistryV2 } from "agentprofiles";
 
 const prepared = prepareAgentProfileRegistryV2(decodedRegistry, {
   packIdentities: {
@@ -43,7 +44,7 @@ digest. Preparation reads no files and fetches no remote content.
 ## Select with existing facts
 
 ```ts
-import { resolveAgentProfileV2 } from "./dist/index.js";
+import { resolveAgentProfileV2 } from "agentprofiles";
 
 const result = resolveAgentProfileV2(
   prepared,

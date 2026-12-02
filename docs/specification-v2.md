@@ -1,6 +1,6 @@
 ---
 title: Agent Profiles v2
-description: Draft task-specific profile contract alongside unchanged v1.
+description: Task-specific profile contract alongside unchanged v1.
 ---
 
 # Agent Profiles v2
@@ -29,8 +29,9 @@ runtime support.
 | Registry parser | `parseAgentProfileRegistryYaml` | `parseAgentProfileRegistryV2Yaml` |
 
 The v1 entry points reject v2 input. The v2 entry points reject v1 input. A
-package version is independent from these format versions. These additions are
-unreleased until a separate package release occurs.
+package version is independent from these format versions. The v2 APIs require
+package version 0.2.0 or later. If that version is not yet available from npm,
+build the source revision.
 
 ```ts
 import { parseAgentProfileV2Yaml } from "agentprofiles";

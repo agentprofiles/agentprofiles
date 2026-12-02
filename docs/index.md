@@ -87,11 +87,11 @@ preserves those sections without defining or merging their fields.
 | Surface            | What it provides                                                                  |
 | ------------------ | --------------------------------------------------------------------------------- |
 | v1                 | Existing resource, registry, and parse/validate APIs                              |
-| v2 source contract | Task-specific schemas, typed parsing, decoded registry preparation and resolution |
+| v2 reference API   | Task-specific schemas, typed parsing, decoded registry preparation and resolution |
 | A consumer adapter | Native settings, support checks, and lifecycle behavior for its own runtime       |
 
-The v2 reference APIs are source additions. They require a source build until a
-separate package release includes them. A schema-valid example does not
+The v2 reference APIs require package version 0.2.0 or later. If that version is
+not yet available from npm, use a source build. A schema-valid example does not
 establish that every provider or runtime supports its requested behavior.
 
 - [v1 specification](./specification.md)
