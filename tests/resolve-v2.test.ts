@@ -154,7 +154,11 @@ describe("v2 registry preparation", () => {
       ]),
     ).toThrow("Conflicting");
     expect(() =>
-      registry([{ ...profile("base"), requiredOwners: base.requiredOwners }]),
+      resolveAgentProfileV2(
+        registry([{ ...profile("base"), requiredOwners: base.requiredOwners }]),
+        context,
+        fallback,
+      ),
     ).toThrow("Missing required owner");
     expect(
       explicit([
@@ -165,6 +169,18 @@ describe("v2 registry preparation", () => {
         },
       ]).requiredOwners,
     ).toEqual(result.requiredOwners);
+  });
+
+  it("allows an abstract parent to require a section supplied by its child", () => {
+    const base = {
+      ...profile("base"),
+      requiredOwners: [{ namespace: "example.com", schemaVersion: 1 }],
+    };
+    const child = {
+      ...profile("child", undefined, "base"),
+      spec: { "example.com": {} },
+    };
+    expect(explicit([base, child]).requiredOwners).toEqual(base.requiredOwners);
   });
 });
 
@@ -391,6 +407,39 @@ describe("v2 selection", () => {
 });
 
 describe("v2 common materialization", () => {
+  it("completes an inherited mode without discarding earlier partial fields", () => {
+    const base = profile("base", {
+      behavior: { realtime: { voice: "shared" } },
+      model: {
+        id: "described",
+        reasoning: { mode: "effort", levels: ["low"] },
+      },
+    });
+    const child = profile(
+      "child",
+      {
+        behavior: { realtime: { mode: "conversation" } },
+        model: { reasoning: { mode: "budget" } },
+      },
+      "base",
+    );
+    const result = explicit([base, child]);
+    expect(result.common?.behavior?.realtime).toEqual({
+      voice: "shared",
+      mode: "conversation",
+    });
+    expect(result.common?.model?.reasoning).toEqual({
+      mode: "budget",
+      levels: ["low"],
+    });
+  });
+
+  it("does not attribute an empty settings object as an authored field", () => {
+    expect(
+      explicit([profile("base", {}), profile("child", {}, "base")]).origins,
+    ).toEqual({});
+  });
+
   it("inherits same-mode task fragments and replaces changed task modes", () => {
     const base = profile("base", {
       behavior: {

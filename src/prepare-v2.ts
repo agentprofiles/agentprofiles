@@ -129,7 +129,9 @@ export function requiredOwnersV2(
   }));
 }
 
-function checkRequiredSections(chain: readonly AgentProfileV2Resource[]): void {
+export function checkRequiredSectionsV2(
+  chain: readonly AgentProfileV2Resource[],
+): void {
   for (const owner of requiredOwnersV2(chain)) {
     if (
       !chain.some((profile) => Object.hasOwn(profile.spec, owner.namespace))
@@ -150,7 +152,7 @@ function prepareData(
   const chains = Object.fromEntries(
     Object.keys(profiles).map((id) => [id, buildChain(id, profiles)] as const),
   );
-  for (const chain of Object.values(chains)) checkRequiredSections(chain);
+  for (const chain of Object.values(chains)) requiredOwnersV2(chain);
   for (const binding of registry.bindings) {
     if (!Object.hasOwn(profiles, binding.profileId)) {
       throw new AgentProfilesError(

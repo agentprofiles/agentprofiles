@@ -28,7 +28,9 @@ const prepared = prepareAgentProfileRegistryV2(decodedRegistry, {
 `decodedRegistry` uses `schemaVersion: 2`. Preparation validates its resources,
 rejects duplicate IDs, missing parents, missing binding targets, cycles, and
 ancestry longer than 32 resources. It accumulates required owners by namespace.
-Conflicting versions or required sections absent from the ancestry are errors.
+Conflicting versions are errors. A selected chain with a missing required
+section fails after selection, before handoff. An abstract parent may leave that
+section for a child to supply.
 
 Preparation copies the input and freezes the complete snapshot. Later caller
 mutations cannot alter that snapshot. It rejects non-JSON and cyclic data.

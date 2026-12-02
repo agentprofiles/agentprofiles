@@ -59,11 +59,7 @@ function eraseOrigins(state: MergeState, path: string): void {
 }
 
 function recordOrigins(state: MergeState, path: string, value: unknown): void {
-  if (
-    isRecord(value) &&
-    MERGEABLE_PATHS.has(path) &&
-    Object.keys(value).length > 0
-  ) {
+  if (isRecord(value) && MERGEABLE_PATHS.has(path)) {
     for (const [key, child] of Object.entries(value))
       recordOrigins(state, `${path}/${key}`, child);
     return;
@@ -71,11 +67,24 @@ function recordOrigins(state: MergeState, path: string, value: unknown): void {
   state.origins[path] = state.origin;
 }
 
+const MODE_CHOICES = new Set([
+  "/behavior/transcription",
+  "/behavior/realtime",
+  "/behavior/transcription/segmentation",
+  "/behavior/realtime/turnDetection",
+]);
+
 function modeChanged(
   previous: Record<string, unknown>,
   next: Record<string, unknown>,
+  path: string,
 ): boolean {
-  return Object.hasOwn(next, "mode") && previous["mode"] !== next["mode"];
+  return (
+    MODE_CHOICES.has(path) &&
+    Object.hasOwn(previous, "mode") &&
+    Object.hasOwn(next, "mode") &&
+    previous["mode"] !== next["mode"]
+  );
 }
 
 function mergeObjects(
@@ -110,7 +119,7 @@ function mergeValue(
     MERGEABLE_PATHS.has(path) &&
     isRecord(previous) &&
     isRecord(next) &&
-    !modeChanged(previous, next)
+    !modeChanged(previous, next, path)
   ) {
     return mergeObjects(previous, next, path, state);
   }
