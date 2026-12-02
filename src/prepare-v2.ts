@@ -11,6 +11,17 @@ export function profileIdV2(profile: AgentProfileV2Resource): string {
   return `${profile.metadata.namespace}/${profile.metadata.name}`;
 }
 
+// Spreading an array into push() passes every element as a call argument and
+// overflows the stack on large arrays, so traversal queues grow one item at a time.
+function pushAll(target: unknown[], items: readonly unknown[]): void {
+  for (const item of items) target.push(item);
+}
+
+// Lookups by caller-supplied IDs must not reach Object.prototype members.
+function nullPrototypeRecord<T>(): Record<string, T> {
+  return Object.create(null) as Record<string, T>;
+}
+
 export function freezeProfileValue<T>(value: T): T {
   const pending: unknown[] = [value];
   const seen = new WeakSet();
@@ -18,7 +29,7 @@ export function freezeProfileValue<T>(value: T): T {
     const item = pending.pop();
     if (item === null || typeof item !== "object" || seen.has(item)) continue;
     seen.add(item);
-    pending.push(...Object.values(item as Record<string, unknown>));
+    pushAll(pending, Object.values(item as Record<string, unknown>));
     Object.freeze(item);
   }
   return value;
@@ -58,7 +69,7 @@ function copyRegistryInput(value: unknown): unknown {
     const children = jsonChildren(item);
     if (seen.has(item as object)) continue;
     seen.add(item as object);
-    pending.push(...children);
+    pushAll(pending, children);
   }
   try {
     // The serialization check rejects cycles instead of publishing a cyclic snapshot.
@@ -72,9 +83,7 @@ function copyRegistryInput(value: unknown): unknown {
 function indexProfiles(
   profiles: readonly AgentProfileV2Resource[],
 ): Record<string, AgentProfileV2Resource> {
-  const result: Record<string, AgentProfileV2Resource> = Object.create(
-    null,
-  ) as Record<string, AgentProfileV2Resource>;
+  const result = nullPrototypeRecord<AgentProfileV2Resource>();
   for (const profile of profiles) {
     const id = profileIdV2(profile);
     if (Object.hasOwn(result, id))
@@ -106,6 +115,14 @@ function buildChain(
     current = profile.extends;
   }
   return chain.reverse();
+}
+
+function buildChains(
+  profiles: Readonly<Record<string, AgentProfileV2Resource>>,
+): Record<string, readonly AgentProfileV2Resource[]> {
+  const chains = nullPrototypeRecord<readonly AgentProfileV2Resource[]>();
+  for (const id of Object.keys(profiles)) chains[id] = buildChain(id, profiles);
+  return chains;
 }
 
 export function requiredOwnersV2(
@@ -149,9 +166,7 @@ function prepareData(
 ): AgentProfileV2PreparedData {
   const registry = validateAgentProfileRegistryV2(copyRegistryInput(value));
   const profiles = indexProfiles(registry.profiles);
-  const chains = Object.fromEntries(
-    Object.keys(profiles).map((id) => [id, buildChain(id, profiles)] as const),
-  );
+  const chains = buildChains(profiles);
   for (const chain of Object.values(chains)) requiredOwnersV2(chain);
   for (const binding of registry.bindings) {
     if (!Object.hasOwn(profiles, binding.profileId)) {
