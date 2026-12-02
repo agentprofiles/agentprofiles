@@ -11,11 +11,13 @@ prompt contributions, applicability, and required-owner declarations. The
 [v1 specification](./specification.md) and its resource meaning remain
 unchanged.
 
-This is a draft implementation of the contract under review in
-[OpenClaw RFC 0067](https://github.com/openclaw/rfcs/pull/18). The source
-library parses and validates v2 documents. It does not yet load packs, resolve
-ancestry, select bindings, check live capabilities, or execute provider/runtime
-adapters. A valid resource is not proof of runtime support.
+This reference implementation follows the accepted contract in
+[OpenClaw RFC 0067](https://github.com/openclaw/rfcs/pull/18). It parses and
+validates v2 documents and resolves decoded registries. See
+[registry resolution](./resolution-v2.md) for immutable preparation, selection,
+and portable inheritance. It does not load filesystem packs, check live
+capabilities, or execute native adapters. A valid resource is not proof of
+runtime support.
 
 ## Versions and entry points
 
@@ -171,8 +173,8 @@ has one selector kind and one `profileId`. Selector kinds are `artifactDigest`,
 `canonicalModelId`, `providerId` plus `canonicalModelFamilyId`, `classId`, and
 `modelSizeClass`. Hosts supply trusted class and size metadata.
 
-The current registry parser validates this shape. A host or later resolver must
-reject duplicate IDs, missing parents/targets, cycles, and ambiguous matches.
+The registry parser validates this shape. Preparation rejects duplicate IDs,
+missing parents/targets, and cycles. Selection rejects ambiguous matches.
 
 ## Inheritance and provenance
 

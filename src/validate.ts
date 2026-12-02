@@ -4,18 +4,33 @@ import {
   type ValidateFunction,
 } from "ajv/dist/2020.js";
 
-import agentProfileSchema from "../schemas/v1/agent-profile.schema.json" with { type: "json" };
-import registrySchema from "../schemas/v1/registry.schema.json" with { type: "json" };
-import agentProfileV2Schema from "../schemas/v2/agent-profile.schema.json" with { type: "json" };
-import registryV2Schema from "../schemas/v2/registry.schema.json" with { type: "json" };
-import resolvedAgentProfileV2Schema from "../schemas/v2/resolved-profile.schema.json" with { type: "json" };
+import agentProfileSchemaJson from "../schemas/v1/agent-profile.schema.json" with { type: "json" };
+import registrySchemaJson from "../schemas/v1/registry.schema.json" with { type: "json" };
+import agentProfileV2SchemaJson from "../schemas/v2/agent-profile.schema.json" with { type: "json" };
+import registryV2SchemaJson from "../schemas/v2/registry.schema.json" with { type: "json" };
+import resolvedAgentProfileV2SchemaJson from "../schemas/v2/resolved-profile.schema.json" with { type: "json" };
 import { AgentProfilesError } from "./errors.js";
 import type { AgentProfileRegistry, AgentProfileResource } from "./types.js";
 import type {
   AgentProfileV2Registry,
   AgentProfileV2Resource,
+  ProfileJsonObject,
   ResolvedAgentProfileV2Resource,
 } from "./types-v2.js";
+
+export type AgentProfileJsonSchema = ProfileJsonObject &
+  Readonly<{
+    $schema: string;
+    $id: string;
+  }>;
+
+// Explicit types keep JSON value initializers out of bundled declarations.
+const agentProfileSchema: AgentProfileJsonSchema = agentProfileSchemaJson;
+const registrySchema: AgentProfileJsonSchema = registrySchemaJson;
+const agentProfileV2Schema: AgentProfileJsonSchema = agentProfileV2SchemaJson;
+const registryV2Schema: AgentProfileJsonSchema = registryV2SchemaJson;
+const resolvedAgentProfileV2Schema: AgentProfileJsonSchema =
+  resolvedAgentProfileV2SchemaJson;
 
 const ajv = new Ajv2020({
   allErrors: true,
