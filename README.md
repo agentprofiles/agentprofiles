@@ -5,8 +5,8 @@ customizing agent harnesses for specific AI models. It validates portable
 profile resources while keeping model identity, provider transport, credentials,
 and serving settings in their existing owners.
 
-A profile can select a stable system prompt and a portable thinking level. A
-domain-named section can carry behavior owned by one harness:
+In v1, a profile can select a stable system prompt and a portable thinking
+level. A domain-named section can carry behavior owned by one harness:
 
 ```yaml
 apiVersion: agentprofiles.io/v1
@@ -31,7 +31,7 @@ spec:
 npm install agentprofiles
 ```
 
-## Use
+## Use v1
 
 The parser accepts one YAML document and returns a validated, typed profile. It
 rejects invalid schemas, duplicate keys, YAML anchors, and multiple documents.
@@ -59,20 +59,25 @@ The core checks that a domain-named section is a JSON object and otherwise
 preserves it unchanged. The consumer that owns the domain validates its fields
 and defines its defaults and inheritance rules.
 
-The package also exports registry parsing, object validation, TypeScript types,
-and the v1 JSON Schemas. It does not load profile packs, read referenced files,
-resolve inheritance, or select bindings at runtime. Harness integrations own
-those operations.
+The v1 API also exports registry parsing, object validation, TypeScript types,
+and JSON Schemas. The v1 entry points do not resolve inheritance or select
+bindings; harness integrations own those operations for v1.
 
-See the [Agent Profiles specification](docs/specification.md) for the complete
-format.
+Neither version loads profile packs or reads referenced files. The owning
+harness resolves files and applies native domain settings.
 
-## Version 2 draft
+See the [v1 specification](docs/specification.md) for the complete v1 format.
 
-The source tree also includes explicit v2 parsing and validation entry points.
-They are separate from the unchanged v1 API and are not a package-release claim.
-See [the v2 draft](docs/specification-v2.md) for task-specific behavior, version
-separation, and the runtime responsibilities that parsing does not implement.
+## Version 2
+
+The v2 API requires package version 0.2.0 or later. If that version is not yet
+available from npm, build this source revision. Package versions are separate
+from the `agentprofiles.io/v1` and `agentprofiles.io/v2` format versions.
+
+V2 adds explicit parsing, validation, and decoded-registry resolution alongside
+the unchanged v1 resource API. See
+[the v2 specification](docs/specification-v2.md) for task-specific behavior,
+version separation, and responsibilities that remain with the runtime adapter.
 
 ## License
 
