@@ -57,6 +57,12 @@ function explicit(profiles: readonly AgentProfileV2Resource[]) {
   });
 }
 
+function contextDefault(
+  profiles: readonly AgentProfileV2Resource[],
+): string | undefined {
+  return explicit(profiles).common?.model?.limits?.defaultContextWindow;
+}
+
 describe("v2 registry preparation", () => {
   it("rejects duplicate IDs, missing parents, cycles, and missing binding targets", () => {
     const base = profile("base");
@@ -553,12 +559,13 @@ describe("v2 common materialization", () => {
       "base",
     );
     const result = explicit([base, child]);
-    expect(result.common?.behavior?.chat?.compaction).toEqual({
+    const chat = result.common?.behavior?.chat;
+    expect(chat?.compaction).toEqual({
       mode: "native",
     });
-    expect(
-      result.common?.behavior?.chat?.defaults?.generation?.responseFormat,
-    ).toEqual({ type: "text" });
+    expect(chat?.defaults?.generation?.responseFormat).toEqual({
+      type: "text",
+    });
   });
 
   it("does not leak an inherited context default into replaced options", () => {
@@ -576,9 +583,7 @@ describe("v2 common materialization", () => {
       { model: { limits: { contextWindows: [{ id: "b", tokens: 200 }] } } },
       "base",
     );
-    expect(
-      explicit([base, child]).common?.model?.limits?.defaultContextWindow,
-    ).toBeUndefined();
+    expect(contextDefault([base, child])).toBeUndefined();
     expect(() =>
       explicit([
         base,
@@ -590,17 +595,17 @@ describe("v2 common materialization", () => {
       ]),
     ).toThrow("absent from");
     expect(
-      explicit([
+      contextDefault([
         base,
         profile(
           "child",
           { model: { limits: { maxOutputTokens: 50 } } },
           "base",
         ),
-      ]).common?.model?.limits?.defaultContextWindow,
+      ]),
     ).toBe("a");
     expect(
-      explicit([
+      contextDefault([
         base,
         profile(
           "child",
@@ -614,7 +619,7 @@ describe("v2 common materialization", () => {
           },
           "base",
         ),
-      ]).common?.model?.limits?.defaultContextWindow,
+      ]),
     ).toBe("b");
   });
 
