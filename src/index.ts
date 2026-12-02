@@ -50,3 +50,19 @@ export {
   resolvedAgentProfileV2Schema,
   validateResolvedAgentProfileV2,
 } from "./validate.js";
+
+export {
+  PreparedAgentProfileRegistryV2,
+  prepareAgentProfileRegistryV2,
+} from "./prepare-v2.js";
+export { resolveAgentProfileV2 } from "./resolve-v2.js";
+export type {
+  AgentProfileV2Context,
+  AgentProfileV2Diagnostic,
+  AgentProfileV2Origin,
+  AgentProfileV2OwnerSection,
+  AgentProfileV2PreparationOptions,
+  AgentProfileV2ResolutionOptions,
+  AgentProfileV2Resolved,
+  AgentProfileV2SelectionSource,
+} from "./resolve-v2-types.js";
