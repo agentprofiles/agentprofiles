@@ -1,0 +1,6 @@
+{
+  "apiVersion": "agentprofiles.io/v3",
+  "kind": "AgentProfile",
+  "metadata": { "namespace": "example", "name": "minimal" },
+  "spec": {},
+}

@@ -1,0 +1,48 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "gpt-5-4-codex"
+  sources:
+    - uri: "https://github.com/openai/codex/blob/414782450952a196bbb64b1605a458c2531c47b6/codex-rs/models-manager/models.json#L1"
+      revision: "414782450952a196bbb64b1605a458c2531c47b6"
+    - uri: "https://github.com/openai/codex/blob/414782450952a196bbb64b1605a458c2531c47b6/codex-rs/core/src/compact.rs#L66"
+      revision: "414782450952a196bbb64b1605a458c2531c47b6"
+    - uri: "https://github.com/openai/codex/blob/414782450952a196bbb64b1605a458c2531c47b6/codex-rs/core/src/compact_remote_v2.rs#L229"
+      revision: "414782450952a196bbb64b1605a458c2531c47b6"
+    - uri: "https://github.com/openai/codex/blob/414782450952a196bbb64b1605a458c2531c47b6/codex-rs/features/src/lib.rs#L1350"
+      revision: "414782450952a196bbb64b1605a458c2531c47b6"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/extensions/codex/src/app-server/compact-helpers.ts#L167"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+requiredOwners:
+  - namespace: "codex.openai.com"
+    schemaVersion: 1
+spec:
+  common:
+    behavior:
+      chat:
+        compaction:
+          mode: "native"
+          trigger:
+            metric: "total-tokens"
+            tokens: 244800
+        requirements:
+          capabilities:
+            - "compaction.native"
+          route:
+            protocols:
+              - "openai-responses"
+  codex.openai.com:
+    schemaVersion: 1
+    chat:
+      autoCompaction: true
+      remoteCompactionV2: true
+appliesTo:
+  providers:
+    - "openai"
+  modelIds:
+    - exact: "gpt-5.4"
+  runtimes:
+    - "codex"
+  tasks:
+    - "chat"
