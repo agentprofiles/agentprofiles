@@ -13,7 +13,7 @@ export function profileIdV2(profile: AgentProfileV2Resource): string {
 
 export function freezeProfileValue<T>(value: T): T {
   const pending: unknown[] = [value];
-  const seen = new WeakSet<object>();
+  const seen = new WeakSet();
   while (pending.length > 0) {
     const item = pending.pop();
     if (item === null || typeof item !== "object" || seen.has(item)) continue;
@@ -51,7 +51,7 @@ function jsonChildren(value: unknown): unknown[] {
 
 function copyRegistryInput(value: unknown): unknown {
   const pending: unknown[] = [value];
-  const seen = new WeakSet<object>();
+  const seen = new WeakSet();
   while (pending.length > 0) {
     const item = pending.pop();
     if (isJsonScalar(item)) continue;

@@ -58,9 +58,7 @@ function contextSnapshot(
   const entries = keys
     .filter((key) => context[key] !== undefined)
     .map((key) => [key, context[key]] as const);
-  return freezeProfileValue(
-    structuredClone(Object.fromEntries(entries)),
-  ) as AgentProfileV2Context;
+  return freezeProfileValue(structuredClone(Object.fromEntries(entries)));
 }
 
 export function resolveAgentProfileV2(

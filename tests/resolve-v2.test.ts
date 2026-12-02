@@ -103,9 +103,9 @@ describe("v2 registry preparation", () => {
   it("rejects an ancestry deeper than the declared limit", () => {
     const chain = Array.from({ length: 33 }, (_, index) =>
       profile(
-        `p-${index}`,
+        `p-${String(index)}`,
         undefined,
-        index === 0 ? undefined : `p-${index - 1}`,
+        index === 0 ? undefined : `p-${String(index - 1)}`,
       ),
     );
     expect(() => registry(chain)).toThrow("exceeds 32");

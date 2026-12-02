@@ -54,7 +54,8 @@ const MERGEABLE_PATHS = mergeablePaths();
 
 function eraseOrigins(state: MergeState, path: string): void {
   for (const key of Object.keys(state.origins)) {
-    if (key === path || key.startsWith(`${path}/`)) delete state.origins[key];
+    if (key === path || key.startsWith(`${path}/`))
+      Reflect.deleteProperty(state.origins, key);
   }
 }
 
@@ -94,7 +95,7 @@ function mergeObjects(
   state: MergeState,
 ): Record<string, unknown> {
   const result: Record<string, unknown> = { ...previous };
-  if (Object.keys(next).length > 0) delete state.origins[path];
+  if (Object.keys(next).length > 0) Reflect.deleteProperty(state.origins, path);
   if (
     path === "/model/limits" &&
     Object.hasOwn(next, "contextWindows") &&

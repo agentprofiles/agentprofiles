@@ -235,7 +235,7 @@ function highestTierSelection(
   const selected = matches[0];
   if (matches.length !== 1 || !selected) {
     throw new AgentProfilesError(
-      `Ambiguous profile bindings at tier ${tier}`,
+      `Ambiguous profile bindings at tier ${String(tier)}`,
       matches.map((match) => match.profileId),
     );
   }
