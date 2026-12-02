@@ -66,3 +66,5 @@ export type {
   AgentProfileV2Resolved,
   AgentProfileV2SelectionSource,
 } from "./resolve-v2-types.js";
+
+export type { AgentProfileJsonSchema } from "./validate.js";

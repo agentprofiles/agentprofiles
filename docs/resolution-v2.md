@@ -167,3 +167,8 @@ the exact paths checked; this is input equality, not a claim of byte-identical
 archives from separate builds. CI retains the archive and its integrity proof
 for one day for integration testing. This does not publish a package or
 establish runtime-adapter support.
+
+Schema exports use the structural `AgentProfileJsonSchema` type. Their `$id` and
+`$schema` values are strings; other schema keywords are JSON values. This avoids
+invalid ambient value initializers in the bundled TypeScript declarations. The
+JSON schema files and the v1 resource/parser types are unchanged.

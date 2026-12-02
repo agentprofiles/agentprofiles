@@ -2,12 +2,32 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import {
   AgentProfilesError,
+  agentProfileSchema,
+  registrySchema,
+  agentProfileV2Schema,
+  registryV2Schema,
+  resolvedAgentProfileV2Schema,
   parseAgentProfileV2Yaml,
   parseAgentProfileYaml,
   prepareAgentProfileRegistryV2,
   resolveAgentProfileV2,
   validateAgentProfile,
 } from "agentprofiles";
+
+for (const [path, schema] of [
+  ["v1/agent-profile.schema.json", agentProfileSchema],
+  ["v1/registry.schema.json", registrySchema],
+  ["v2/agent-profile.schema.json", agentProfileV2Schema],
+  ["v2/registry.schema.json", registryV2Schema],
+  ["v2/resolved-profile.schema.json", resolvedAgentProfileV2Schema],
+]) {
+  assert.deepEqual(
+    schema,
+    JSON.parse(
+      readFileSync(`node_modules/agentprofiles/schemas/${path}`, "utf8"),
+    ),
+  );
+}
 
 const v1 = {
   apiVersion: "agentprofiles.io/v1",

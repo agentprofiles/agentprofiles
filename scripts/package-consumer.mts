@@ -1,4 +1,9 @@
 import {
+  agentProfileSchema,
+  registrySchema,
+  agentProfileV2Schema,
+  registryV2Schema,
+  resolvedAgentProfileV2Schema,
   parseAgentProfileV2Yaml,
   prepareAgentProfileRegistryV2,
   resolveAgentProfileV2,
@@ -35,3 +40,16 @@ const origin: "base" | "profile" | undefined =
   result.ownerSections[0]?.origin.kind;
 void voice;
 void origin;
+
+for (const schema of [
+  agentProfileSchema,
+  registrySchema,
+  agentProfileV2Schema,
+  registryV2Schema,
+  resolvedAgentProfileV2Schema,
+]) {
+  const schemaId: string = schema.$id;
+  const dialect: string = schema.$schema;
+  void schemaId;
+  void dialect;
+}

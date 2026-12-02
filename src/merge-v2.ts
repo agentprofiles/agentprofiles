@@ -24,7 +24,7 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 function mergeablePaths(): ReadonlySet<string> {
-  const definitions = agentProfileV2Schema.$defs as unknown as Record<
+  const definitions = agentProfileV2Schema["$defs"] as unknown as Record<
     string,
     SchemaNode
   >;
