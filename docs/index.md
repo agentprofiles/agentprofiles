@@ -1,149 +1,112 @@
 ---
-title: Agent Profiles Overview
+title: Agent Profiles
 description:
-  An open and portable format for customizing agent harnesses for specific AI
-  models.
+  Explicit model and provider behavior, with one selected profile and a
+  traceable parent chain.
 ---
 
-# Agent Profiles Overview
+# Model and provider behavior, in one profile
 
-An open and portable format for customizing agent harnesses for specific AI
-models.
-
-## What are Agent Profiles?
-
-Agent Profiles are an open, versioned format for defining how an AI agent
-harness should run with a resolved model.
-
-They let a harness choose the right runtime profile for a model: which tools to
-expose, which system prompt to load, which thinking level to use, and which
-harness-specific behavior to apply.
-
-The profile is tied to the model, but it stays separate from provider auth, HTTP
-request details, cache controls, and server tuning.
-
-```yaml
-apiVersion: agentprofiles.io/v1
-kind: AgentProfile
-metadata:
-  namespace: acme
-  name: acme-1-30b
-spec:
-  common:
-    systemPrompt:
-      file:
-        path: ./prompts/acme-1-30b.md
-    thinkingLevel: high
-  example.com:
-    mode: compact
-```
-
-After a user chooses a model, the harness resolves which model it is going to
-run and then finds the best available Agent Profile for it.
-
-That profile may come with the model, be built into the harness, or be found in
-an Agent Profile registry. The format does not require one specific discovery or
-download mechanism.
-
-The profile tells the harness how to run the agent with that model.
-
-Profiles can describe shared behavior that many harnesses may understand, and
-they can also include domain-named sections for harness-specific behavior.
-`spec.common` holds portable fields. A domain-named section holds opaque data
-owned by the corresponding consumer.
-
-## Why Agent Profiles?
-
-Model behavior is increasingly model-family-specific, provider-specific, and
-deployment-specific. Keeping those decisions in scattered code paths makes them
-hard to review, test, distribute, and explain.
-
-Agent Profiles give teams a concrete artifact that is:
-
-- **Portable**: the same profile shape can be used across compatible harnesses.
-- **Versioned**: behavior changes can be reviewed, pinned, and rolled back.
-- **Layerable**: a base profile can be reused and overridden for a model family,
-  exact model, enterprise deployment, or unreleased model.
-- **Inspectable**: operators can see which profile was selected and why.
-- **Local at runtime**: installed profiles are resolved and validated before
-  use, not fetched during a model request.
-
-## How do Agent Profiles work?
-
-The runtime flow is explicit:
-
-1. Resolve model identity and trusted metadata.
-2. Select an Agent Profile through explicit config or registry bindings.
-3. Load the profile folder and validate the resolved profile.
-4. Apply the profile's harness behavior.
-5. Let the model driver enforce provider capabilities and request shape.
-
-## Profile shape
-
-All behavior fields live under `spec`. The `common` section is the
-harness-agnostic part. Domain-named sections are opaque objects owned by the
-corresponding harness or project and can grow without changing the common
-schema. The core checks the section shape but does not define or validate its
-fields.
-
-The phase-one common fields are `systemPrompt` and `thinkingLevel`. Consumers
-can add their own fields under a domain-named section and remain responsible for
-validation, defaults, and inheritance.
-
-`thinkingLevel` uses the portable Pi level set: `off`, `minimal`, `low`,
-`medium`, `high`, and `xhigh`.
-
-`systemPrompt` can either contain inline text or point at a prompt file in the
-same profile pack:
-
-```yaml
-systemPrompt:
-  text: |
-    You are a coding agent.
-```
-
-```yaml
-systemPrompt:
-  file:
-    path: ./prompts/acme-1-30b.md
-```
-
-A profile pack is a folder with a required `profile.yaml` file. Any files
-referenced by the profile must stay inside that folder.
-
-```text
-acme-1-30b/
-├── profile.yaml
-├── prompts/
-│   └── system.md
-└── README.md
-```
-
-## What profiles do not do
-
-Agent Profiles do not replace model selection or provider drivers. They do not
-carry credentials, arbitrary tool allow or deny lists, endpoint data, transport
-headers, provider request fragments, server launch arguments, cache controls, or
-generic `extra` maps.
-
-Those concerns stay with the systems that already own them: model identity,
-drivers, secret storage, and serving presets.
-
-## Open development
-
-Agent Profiles are being shaped in public. The current work is focused on the
-core resource model, conformance fixtures, and the TypeScript reference library.
-Other language implementations can be added when real consumers need them.
-
-## Get started
+Agent Profiles describe how a harness should use a model it already selected:
+prompt contributions, request preferences, task behavior, and native controls.
+The model catalogue, account, tools, and permissions keep their existing owners.
 
 <div class="link-grid">
-  <a class="profile-card" href="/specification">
-    <strong>Specification</strong>
-    <span>Read the v1 profile pack and resource format.</span>
+  <a class="profile-card" href="/specification-v2">
+    <strong>Explore v2</strong>
+    <span>Task-specific behavior, explicit inheritance, and native owner boundaries.</span>
   </a>
-  <a class="profile-card" href="https://github.com/agentprofiles/agentprofiles">
-    <strong>Repository</strong>
-    <span>Follow the specification, schemas, fixtures, and reference library.</span>
+  <a class="profile-card" href="/specification">
+    <strong>Use v1</strong>
+    <span>The existing format and API remain available unchanged.</span>
+  </a>
+  <a class="profile-card" href="/examples">
+    <strong>Read complete examples</strong>
+    <span>Inspect the resource, its sources, and the behavior it requests.</span>
   </a>
 </div>
+
+## Start with the selected model
+
+The host selects the model, provider route, account, runtime, and task first. A
+profile then supplies behavior for that context. It cannot reroute the request
+or grant a capability, tool, or permission.
+
+```yaml
+apiVersion: agentprofiles.io/v2
+kind: AgentProfile
+metadata:
+  namespace: example
+  name: concise-chat
+appliesTo:
+  tasks: [chat]
+spec:
+  common:
+    behavior:
+      chat:
+        defaults:
+          generation:
+            verbosity: low
+        prompt:
+          instructions:
+            text: Follow the requested output format.
+```
+
+This is an illustrative resource. Its settings remain subject to the selected
+adapter's support and existing explicit user configuration.
+
+## Select one profile, follow one chain
+
+1. The host matches profiles against known model and route facts.
+2. An explicit choice or deterministic binding selects one leaf.
+3. The resolver follows that leaf's declared parent chain.
+4. The host checks required owners and capabilities.
+5. Native adapters apply the behavior through their existing protocols.
+
+Matching profiles do not become implicit overlays. Equal-tier ambiguity is an
+error. Each inherited field retains its source and origin so a shared default
+does not masquerade as explicit user configuration.
+
+## Tasks keep their own meaning
+
+| Task          | Profile behavior                                                       |
+| ------------- | ---------------------------------------------------------------------- |
+| Chat          | Prompt contributions, reasoning and generation preferences, compaction |
+| Decision      | Typed reasoning preferences and supported requirements                 |
+| Synthesis     | Voice, delivery direction, speed, and output format                    |
+| Transcription | Recognition hints, language, audio, and segmentation                   |
+| Realtime      | Conversational instructions, audio, and turn handling                  |
+
+Conversation instructions, synthesis direction, and recognition hints are
+different fields. A voice or decision request does not inherit a chat tool loop.
+Provider-specific controls use versioned domain sections. The portable core
+preserves those sections without defining or merging their fields.
+
+## Format support and runtime support are separate
+
+| Surface            | What it provides                                                                  |
+| ------------------ | --------------------------------------------------------------------------------- |
+| v1                 | Existing resource, registry, and parse/validate APIs                              |
+| v2 reference API   | Task-specific schemas, typed parsing, decoded registry preparation and resolution |
+| A consumer adapter | Native settings, support checks, and lifecycle behavior for its own runtime       |
+
+The v2 reference APIs require package version 0.2.0 or later. If that version is
+not yet available from npm, use a source build. A schema-valid example does not
+establish that every provider or runtime supports its requested behavior.
+
+- [v1 specification](./specification.md)
+- [v2 specification](./specification-v2.md)
+- [v2 registry resolution](./resolution-v2.md)
+- [Complete examples and downloadable schemas](./examples.md)
+- [Source repository](https://github.com/agentprofiles/agentprofiles)
+
+## Keep factual and operational authority in place
+
+Profiles can describe models and providers for generic consumers. A host with an
+authoritative catalogue keeps using that catalogue for identity, limits, prices,
+capabilities, and availability.
+
+Profiles do not define agents or business objectives. They do not contain
+credentials, permission grants, arbitrary payload bags, or executable hooks.
+Installation and file loading happen before requests. Adapters retain their
+protocol, cancellation, streaming, replay, and session responsibilities.

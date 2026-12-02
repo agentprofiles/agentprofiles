@@ -33,3 +33,7 @@ docs/.vitepress/cache/
 *.png
 *.tiff
 *.webp
+
+# Generated from canonical schemas and example fixtures
+docs/public/schemas/
+docs/public/examples/

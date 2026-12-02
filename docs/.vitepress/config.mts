@@ -15,8 +15,8 @@ export default defineConfig({
     },
     nav: [
       {
-        text: 'Specification',
-        link: '/specification'
+        text: 'v2 specification',
+        link: '/specification-v2'
       },
       {
         text: 'agentprofiles/agentprofiles',
@@ -29,9 +29,12 @@ export default defineConfig({
         link: '/'
       },
       {
-        text: 'Specification',
+        text: 'v1 specification',
         link: '/specification'
-      }
+      },
+      { text: 'v2 specification', link: '/specification-v2' },
+      { text: 'v2 resolution', link: '/resolution-v2' },
+      { text: 'Complete examples', link: '/examples' }
     ],
     outline: {
       label: 'On this page',
