@@ -441,11 +441,9 @@
               "minimum": 0
             }
           },
-          "required": ["currency", "perTokens"],
           "additionalProperties": false
         }
       },
-      "required": ["id"],
       "additionalProperties": false
     },
     "providerDescriptor": {
@@ -528,7 +526,6 @@
           "additionalProperties": false
         }
       },
-      "required": ["id"],
       "additionalProperties": false
     },
     "chatBehavior": {
@@ -941,7 +938,6 @@
               "maximum": 9007199254740991
             }
           },
-          "required": ["mode"],
           "additionalProperties": false,
           "allOf": [
             {
@@ -950,7 +946,8 @@
                   "mode": {
                     "const": "manual"
                   }
-                }
+                },
+                "required": ["mode"]
               },
               "then": {
                 "not": {
@@ -989,7 +986,8 @@
                   "mode": {
                     "const": "endpointing"
                   }
-                }
+                },
+                "required": ["mode"]
               },
               "then": {
                 "not": {
@@ -1022,7 +1020,8 @@
                   "mode": {
                     "const": "server-vad"
                   }
-                }
+                },
+                "required": ["mode"]
               },
               "then": {
                 "not": {
@@ -1043,7 +1042,6 @@
           "$ref": "#/$defs/requirements"
         }
       },
-      "required": ["mode"],
       "additionalProperties": false
     },
     "realtimeBehavior": {
@@ -1106,7 +1104,6 @@
               "type": "boolean"
             }
           },
-          "required": ["mode"],
           "additionalProperties": false
         },
         "prompt": {
@@ -1116,7 +1113,6 @@
           "$ref": "#/$defs/requirements"
         }
       },
-      "required": ["mode"],
       "additionalProperties": false
     },
     "common": {

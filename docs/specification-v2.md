@@ -78,6 +78,28 @@ Names follow the same lowercase name grammar as v1. The profile ID is
 Duplicate keys, anchors, aliases, and custom tags are invalid. Unknown core
 fields fail validation.
 
+## Authored fragments and resolved values
+
+Authored fields can inherit from a parent. A child may contain only
+`realtime: { voice: coral }`, `transcription: { language: en }`, or an empty
+task object. The authored parser validates supplied fields without requiring a
+mode that an ancestor may provide. Model/provider descriptors and pricing fields
+also permit partial authored overrides.
+
+After inheritance, `validateResolvedAgentProfileV2` checks the complete portable
+shape. A present realtime/transcription block requires its mode. Present model
+and provider descriptors require their IDs. Present pricing requires currency
+and token units. Segmentation and turn detection require their mode. This
+validator checks a materialized value. It does not perform inheritance.
+
+Atomic choices remain complete even in authored data: prompt sources, compaction
+strategies, audio format tuples, and response formats cannot be partial
+fragments. Changing those choices replaces the complete value.
+
+Portable TypeScript types name their fields and distinguish authored optional
+modes from resolved required modes. Only opaque owner sections and embedded JSON
+Schema payloads use open JSON object types.
+
 ## Common behavior and descriptors
 
 `spec.common` is optional. It contains optional `model`, `provider`, and

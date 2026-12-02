@@ -11,6 +11,7 @@ import {
   validateAgentProfile,
   validateAgentProfileRegistryV2,
   validateAgentProfileV2,
+  validateResolvedAgentProfileV2,
 } from "../src/index.js";
 
 const fixtures = fileURLToPath(new URL("../fixtures/v2/", import.meta.url));
@@ -83,6 +84,57 @@ describe("v2 resource conformance", () => {
     expect(() =>
       validateAgentProfileV2({ ...child, spec: { common: null } }),
     ).toThrow(AgentProfilesError);
+  });
+
+  it("accepts authored child fragments while requiring resolved modes", () => {
+    for (const name of [
+      "realtime-child",
+      "transcription-child",
+      "empty-task-child",
+    ]) {
+      const child = parseAgentProfileV2Yaml(fixture(`valid/${name}.yaml`));
+      expect(() => validateResolvedAgentProfileV2(child)).toThrow(
+        AgentProfilesError,
+      );
+    }
+    const child = parseAgentProfileV2Yaml(fixture("valid/realtime-child.yaml"));
+    const voice: string | undefined =
+      child.spec.common?.behavior?.realtime?.voice;
+    expect(voice).toBe("coral");
+    // @ts-expect-error Portable fields are closed, so misspellings must fail typechecking.
+    expect(child.spec.common?.behavior?.realtime?.voic).toBeUndefined();
+    const resolved = validateResolvedAgentProfileV2({
+      ...child,
+      spec: {
+        common: { behavior: { realtime: { mode: "conversation", voice } } },
+      },
+    });
+    if (resolved.spec.common?.behavior?.realtime) {
+      const mode: "conversation" | "delegation" =
+        resolved.spec.common.behavior.realtime.mode;
+      expect(mode).toBe("conversation");
+    }
+  });
+
+  it("requires complete descriptor identity and pricing after inheritance", () => {
+    const value = {
+      apiVersion: "agentprofiles.io/v2",
+      kind: "AgentProfile",
+      metadata: { namespace: "example", name: "described-child" },
+      extends: "example/base",
+      spec: {
+        common: { model: { displayName: "Example", pricing: { input: 0 } } },
+      },
+    };
+    expect(validateAgentProfileV2(value)).toEqual(value);
+    expect(() => validateResolvedAgentProfileV2(value)).toThrow(
+      AgentProfilesError,
+    );
+    expect(
+      validateResolvedAgentProfileV2(
+        parseAgentProfileV2Yaml(fixture("valid/described-model.yaml")),
+      ).spec.common?.model?.id,
+    ).toBe("example/model");
   });
 
   it("rejects anchors and multiple documents with the shared YAML parser", () => {
