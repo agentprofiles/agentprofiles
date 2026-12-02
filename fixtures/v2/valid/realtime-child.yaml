@@ -1,0 +1,7 @@
+{
+  "apiVersion": "agentprofiles.io/v2",
+  "kind": "AgentProfile",
+  "metadata": { "namespace": "example", "name": "realtime-child" },
+  "extends": "example/base",
+  "spec": { "common": { "behavior": { "realtime": { "voice": "coral" } } } },
+}

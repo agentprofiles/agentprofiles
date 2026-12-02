@@ -1,0 +1,27 @@
+{
+  "apiVersion": "agentprofiles.io/v2",
+  "kind": "AgentProfile",
+  "metadata": { "namespace": "example", "name": "minimal" },
+  "spec":
+    {
+      "common":
+        {
+          "behavior":
+            {
+              "chat":
+                {
+                  "compaction":
+                    {
+                      "mode": "native",
+                      "trigger":
+                        {
+                          "metric": "input-tokens",
+                          "tokens": 100,
+                          "contextFraction": 0.5,
+                        },
+                    },
+                },
+            },
+        },
+    },
+}

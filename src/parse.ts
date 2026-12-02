@@ -2,10 +2,28 @@ import { isNode, parseAllDocuments, visit } from "yaml";
 
 import { AgentProfilesError } from "./errors.js";
 import type { AgentProfileRegistry, AgentProfileResource } from "./types.js";
+import type {
+  AgentProfileV2Registry,
+  AgentProfileV2Resource,
+} from "./types-v2.js";
 import {
   validateAgentProfile,
   validateAgentProfileRegistry,
+  validateAgentProfileV2,
+  validateAgentProfileRegistryV2,
 } from "./validate.js";
+
+export function parseAgentProfileV2Yaml(
+  source: string,
+): AgentProfileV2Resource {
+  return validateAgentProfileV2(parseSingleYamlDocument(source));
+}
+
+export function parseAgentProfileRegistryV2Yaml(
+  source: string,
+): AgentProfileV2Registry {
+  return validateAgentProfileRegistryV2(parseSingleYamlDocument(source));
+}
 
 export function parseAgentProfileYaml(source: string): AgentProfileResource {
   return validateAgentProfile(parseSingleYamlDocument(source));

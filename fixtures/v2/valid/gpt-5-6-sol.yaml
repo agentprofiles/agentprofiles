@@ -1,0 +1,38 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "gpt-5-6-sol"
+  sources:
+    - uri: "https://github.com/openclaw/openclaw/blob/821e5c206fb7775ce25ff4e34dc3c7e8a435958e/src/agents/embedded-agent-runner/extra-params.ts"
+      revision: "821e5c206fb7775ce25ff4e34dc3c7e8a435958e"
+spec:
+  common:
+    behavior:
+      chat:
+        defaults:
+          generation:
+            verbosity: "low"
+          tools:
+            parallelCalls: true
+        requirements:
+          capabilities:
+            - "generation.verbosity"
+            - "tools.parallel"
+          route:
+            protocols:
+              - "openai-responses"
+            endpointClasses:
+              - "openai-public"
+            credentialKinds:
+              - "api-key"
+appliesTo:
+  providers:
+    - "openai"
+  modelIds:
+    - exact: "gpt-5.6-sol"
+  runtimes:
+    - "embedded"
+  tasks:
+    - "chat"
+extends: "openclaw/gpt-5-behavior"

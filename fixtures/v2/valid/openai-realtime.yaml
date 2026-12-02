@@ -1,0 +1,38 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "openai-realtime"
+  sources:
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/extensions/openai/realtime-voice-session-policy.ts#L384"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+spec:
+  common:
+    behavior:
+      realtime:
+        mode: "conversation"
+        voice: "alloy"
+        inputAudio:
+          encoding: "g711_ulaw"
+          sampleRateHz: 8000
+          channels: 1
+        outputAudio:
+          encoding: "g711_ulaw"
+          sampleRateHz: 8000
+          channels: 1
+        inputTranscriptionModel: "gpt-4o-mini-transcribe"
+        noiseReduction: null
+        turnDetection:
+          mode: "server-vad"
+          threshold: 0.5
+          prefixPaddingMs: 300
+          silenceDurationMs: 500
+          createResponse: true
+          interruptResponse: true
+appliesTo:
+  tasks:
+    - "realtime"
+  providers:
+    - "openai"
+  modelIds:
+    - exact: "gpt-realtime-2.1"

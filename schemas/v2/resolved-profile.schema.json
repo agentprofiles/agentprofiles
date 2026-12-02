@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://agentprofiles.io/schemas/v2/resolved-profile.schema.json",
+  "title": "Resolved Agent Profile v2",
+  "description": "Complete portable fields after inheritance. Owner validation and runtime requirements remain host responsibilities.",
+  "allOf": [
+    {
+      "$ref": "https://agentprofiles.io/schemas/v2/agent-profile.schema.json"
+    },
+    {
+      "type": "object",
+      "properties": {
+        "spec": {
+          "type": "object",
+          "properties": {
+            "common": {
+              "type": "object",
+              "properties": {
+                "model": {
+                  "type": "object",
+                  "properties": {
+                    "id": {},
+                    "pricing": {
+                      "type": "object",
+                      "properties": {
+                        "currency": {},
+                        "perTokens": {}
+                      },
+                      "required": ["currency", "perTokens"]
+                    }
+                  },
+                  "required": ["id"]
+                },
+                "provider": {
+                  "type": "object",
+                  "properties": {
+                    "id": {}
+                  },
+                  "required": ["id"]
+                },
+                "behavior": {
+                  "type": "object",
+                  "properties": {
+                    "transcription": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {},
+                        "segmentation": {
+                          "type": "object",
+                          "properties": {
+                            "mode": {}
+                          },
+                          "required": ["mode"]
+                        }
+                      },
+                      "required": ["mode"]
+                    },
+                    "realtime": {
+                      "type": "object",
+                      "properties": {
+                        "mode": {},
+                        "turnDetection": {
+                          "type": "object",
+                          "properties": {
+                            "mode": {}
+                          },
+                          "required": ["mode"]
+                        }
+                      },
+                      "required": ["mode"]
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

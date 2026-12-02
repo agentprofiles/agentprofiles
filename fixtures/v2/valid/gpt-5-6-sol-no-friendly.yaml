@@ -1,0 +1,13 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "gpt-5-6-sol-no-friendly"
+extends: "openclaw/gpt-5-6-sol"
+spec:
+  common:
+    behavior:
+      chat:
+        prompt:
+          sectionReplacements:
+            interaction_style: null

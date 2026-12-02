@@ -1,0 +1,64 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "claude-opus-5-5"
+  sources:
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/extensions/anthropic/openclaw.plugin.json#L68"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/packages/ai/src/transports/anthropic-payload-policy.ts#L55"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/packages/ai/src/transports/anthropic-payload-policy.ts#L510"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/packages/ai/src/transports/anthropic-transport-options.ts#L62"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/packages/ai/src/transports/anthropic-messages.ts#L552"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+requiredOwners:
+  - namespace: "anthropic.com"
+    schemaVersion: 1
+spec:
+  common:
+    behavior:
+      chat:
+        defaults:
+          reasoning:
+            level: "high"
+          cache:
+            retention: "none"
+        compaction:
+          mode: "native"
+          trigger:
+            metric: "input-tokens"
+            contextFraction: 0.7
+          instructions:
+            "Summarize the transcript inside <summary></summary> tags. Include
+            the current state, decisions, and next steps needed to continue the
+            task in the next context window. Do not call any tools while writing
+            this summary; respond with text only."
+        requirements:
+          capabilities:
+            - "reasoning.adaptive"
+            - "compaction.native"
+            - "compaction.instructions"
+          route:
+            protocols:
+              - "anthropic-messages"
+            endpointClasses:
+              - "anthropic-public"
+            credentialKinds:
+              - "api-key"
+  anthropic.com:
+    schemaVersion: 1
+    chat:
+      thinkingDisplay: "summarized"
+appliesTo:
+  providers:
+    - "anthropic"
+  modelIds:
+    - exact: "claude-opus-5-5"
+  runtimes:
+    - "embedded"
+  tasks:
+    - "chat"
+extends: "openclaw/base"

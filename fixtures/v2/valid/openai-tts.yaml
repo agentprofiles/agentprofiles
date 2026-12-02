@@ -1,0 +1,23 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "openai-tts"
+  sources:
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/src/tts/openai-speech-payload.ts#L40"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/extensions/openai/speech-provider.ts#L124"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+spec:
+  common:
+    behavior:
+      synthesis:
+        voice: "coral"
+        outputFormat: "mp3"
+appliesTo:
+  tasks:
+    - "speech-synthesis"
+  providers:
+    - "openai"
+  modelIds:
+    - exact: "gpt-4o-mini-tts"

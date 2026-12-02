@@ -1,0 +1,22 @@
+{
+  "apiVersion": "agentprofiles.io/v2",
+  "kind": "AgentProfile",
+  "metadata": { "namespace": "example", "name": "minimal" },
+  "spec":
+    {
+      "common":
+        {
+          "behavior":
+            {
+              "chat":
+                {
+                  "prompt":
+                    {
+                      "instructions":
+                        { "text": "hello", "file": { "path": "./prompt.md" } },
+                    },
+                },
+            },
+        },
+    },
+}

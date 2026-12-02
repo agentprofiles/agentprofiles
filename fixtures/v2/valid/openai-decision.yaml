@@ -1,0 +1,22 @@
+apiVersion: "agentprofiles.io/v2"
+kind: "AgentProfile"
+metadata:
+  namespace: "openclaw"
+  name: "openai-decision"
+  sources:
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/src/decisions/openai-codec.ts#L205"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+    - uri: "https://github.com/openclaw/openclaw/blob/bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9/extensions/openai/openclaw.plugin.json#L48"
+      revision: "bd3d7a65e1c1c6c481ad8a5101aeb3bfdac52bc9"
+spec:
+  common:
+    behavior:
+      decision:
+        reasoning: "auto"
+appliesTo:
+  tasks:
+    - "decision"
+  providers:
+    - "openai"
+  modelIds:
+    - exact: "gpt-6-luna"

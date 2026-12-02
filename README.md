@@ -67,6 +67,13 @@ those operations.
 See the [Agent Profiles specification](docs/specification.md) for the complete
 format.
 
+## Version 2 draft
+
+The source tree also includes explicit v2 parsing and validation entry points.
+They are separate from the unchanged v1 API and are not a package-release claim.
+See [the v2 draft](docs/specification-v2.md) for task-specific behavior, version
+separation, and the runtime responsibilities that parsing does not implement.
+
 ## License
 
 [MIT](LICENSE)

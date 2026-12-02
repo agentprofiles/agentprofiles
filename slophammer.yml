@@ -29,3 +29,4 @@ typescript:
       allow:
         - src
         - schemas/v1
+        - schemas/v2

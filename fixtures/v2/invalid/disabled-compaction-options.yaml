@@ -1,0 +1,18 @@
+{
+  "apiVersion": "agentprofiles.io/v2",
+  "kind": "AgentProfile",
+  "metadata": { "namespace": "example", "name": "minimal" },
+  "spec":
+    {
+      "common":
+        {
+          "behavior":
+            {
+              "chat":
+                {
+                  "compaction": { "mode": "off", "instructions": "summarize" },
+                },
+            },
+        },
+    },
+}
