@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  AgentProfilesError,
   prepareAgentProfileRegistryV2,
   resolveAgentProfileV2,
 } from "../src/index.js";
@@ -124,6 +125,18 @@ describe("v2 registry preparation", () => {
     expect(() =>
       registry([{ ...base, spec: { "example.com": { value: new Date(0) } } }]),
     ).toThrow("plain JSON");
+  });
+
+  it("prepares owner data with arrays too large to spread into a call", () => {
+    const large = Array.from({ length: 1_000_000 }, () => 1);
+    const prepared = registry([
+      { ...profile("base"), spec: { "example.com": { values: large } } },
+    ]);
+    const section = prepared.data.profiles["example/base"]?.spec["example.com"];
+    const values = (section as { values: readonly number[] }).values;
+    expect(values).toHaveLength(large.length);
+    expect(values).not.toBe(large);
+    expect(Object.isFrozen(values)).toBe(true);
   });
 
   it("accumulates required owners and rejects conflicts or missing sections", () => {
@@ -351,6 +364,28 @@ describe("v2 selection", () => {
         },
       ),
     ).toThrow("Unknown profile");
+  });
+
+  it("treats Object.prototype member names as unknown profile IDs", () => {
+    const prepared = registry([profile("base")]);
+    for (const id of [
+      "constructor",
+      "toString",
+      "hasOwnProperty",
+      "__proto__",
+    ]) {
+      const explicitId = () =>
+        resolveAgentProfileV2(prepared, context, {
+          ...fallback,
+          explicit: { profileId: id, source: "agent-explicit" },
+        });
+      const fallbackId = () =>
+        resolveAgentProfileV2(prepared, {}, { fallbackProfileId: id });
+      for (const select of [explicitId, fallbackId]) {
+        expect(select).toThrow(AgentProfilesError);
+        expect(select).toThrow(`Unknown profile: ${id}`);
+      }
+    }
   });
 
   it("errors when even the baseline has unknown applicability", () => {
