@@ -59,11 +59,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Install the Rollup binary for the runner architecture
-        run: |
-          ROLLUP_VERSION="$(node -p "require('rollup/package.json').version")"
-          npm install --no-save --package-lock=false "@rollup/rollup-linux-x64-gnu@$ROLLUP_VERSION"
-
       - name: Check package
         run: npm run check
 
