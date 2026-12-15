@@ -28,10 +28,9 @@ runtime support.
 | Resource parser | `parseAgentProfileYaml`         | `parseAgentProfileV2Yaml`         |
 | Registry parser | `parseAgentProfileRegistryYaml` | `parseAgentProfileRegistryV2Yaml` |
 
-The v1 entry points reject v2 input. The v2 entry points reject v1 input. A
-package version is independent from these format versions. The v2 APIs require
-package version 0.2.0 or later. If that version is not yet available from npm,
-build the source revision.
+The [`agentprofiles` npm package](https://www.npmjs.com/package/agentprofiles)
+exports both APIs from version 0.2.0 onward. Each parser accepts only its own
+format version. Choose the parser by `apiVersion` or registry `schemaVersion`.
 
 ```ts
 import { parseAgentProfileV2Yaml } from "agentprofiles";
@@ -57,9 +56,10 @@ spec:
 ## Resource and pack
 
 Each pack contains one `profile.yaml`. Optional `extends` names one fully
-qualified `namespace/name` parent. The host resolves parent resources and files
-before requests. A file source belongs to its declaring pack, including when
-inherited by a child in another pack.
+qualified `namespace/name` parent. The host loads the resources into a registry
+and resolves file references before requests. Inherited files stay relative to
+the pack that declared them. The library follows parent IDs in that registry and
+preserves file references during inheritance.
 
 The resource allows these fields:
 
@@ -123,9 +123,15 @@ name.
 | `behavior.transcription` | Batch/streaming mode, language, recognition hint, audio, segmentation   |
 | `behavior.realtime`      | Conversation/delegation mode, voice, audio, turn handling               |
 
-A missing task block supplies no behavior for that task. Chat settings do not
-leak into decisions or audio. A synthesis direction, recognition hint, and
-conversation instruction have different meanings.
+`appliesTo.tasks` filters selection. Use `speech-synthesis` for
+`behavior.synthesis`. The other four task names match their block names.
+Omitting `appliesTo.tasks` adds no task constraint. An ancestor's constraints
+still apply.
+
+The resolver merges every declared task block in the selected chain. The host
+reads the block for its task. An optional field missing throughout the chain
+stays unspecified. For example, a decision without a reasoning preference keeps
+the host's decision defaults even when the profile specifies chat reasoning.
 
 Generation preferences include verbosity, sampling values, penalties, seed,
 output-token cap, stop sequences, and response format. Reasoning preferences
@@ -159,15 +165,19 @@ Hosts select one leaf. Explicit agent selection precedes explicit global
 selection. Automatic v2 bindings use these fixed tiers:
 
 1. Exact immutable artifact.
-2. Exact canonical model and route.
+2. Exact `canonicalModelId`.
 3. Declared behavioral class or provider-scoped family.
 4. Trusted total-parameter size.
 5. The host's baseline profile.
 
+The tier-two selector compares only the canonical model ID. After a selector
+matches, the resolver checks `appliesTo` on the binding, then on each profile in
+the chain. After selection, the host checks route requirements such as the
+protocol, endpoint class, and credential kind.
+
 Equal-tier ambiguity is an error. Declaration order and longest-prefix matching
-are not tie-breakers. Other matching profiles do not become overlays. Bindings
-can include additional `appliesTo` constraints. Installing a profile does not
-install a binding or grant its author priority.
+are not tie-breakers. Other matching profiles do not become overlays. Installing
+a profile does not install a binding or grant its author priority.
 
 V2 registries contain `schemaVersion: 2`, v2 resources, and bindings. A binding
 has one selector kind and one `profileId`. Selector kinds are `artifactDigest`,
@@ -268,10 +278,11 @@ backslashes, and parent traversal are invalid. A loader must also check actual
 containment, symlinks, regular-file type, UTF-8, and size limits. Parsing a
 resource alone does not read or validate its files.
 
-The RFC proposes explicit per-resource, prompt, pack, file-count, and ancestry
-limits for the loader implementation. A host validates the complete snapshot
-before publishing it. Failed reload retains the last valid snapshot. Active
-requests keep their original snapshot. No request triggers a remote fetch.
+Registry preparation limits each chain to 32 resources. The host enforces the
+loader's resource, prompt, pack, and file-count limits. It validates the
+snapshot before publishing it. Failed reload retains the last valid snapshot.
+Active requests keep their original snapshot. No request triggers a remote
+fetch.
 
 ## Conformance and migration
 

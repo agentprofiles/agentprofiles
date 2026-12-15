@@ -6,10 +6,9 @@ description:
 
 # Complete examples
 
-These resources demonstrate the v2 source contract. They require a v2 consumer.
-Their metadata identifies the source revision behind each worked example.
-Capability-constrained examples are explicit choices, not universal defaults or
-proof of live provider support.
+Use these v2 resources to test parsing and resolution. Where present,
+`metadata.sources` records the source revision. Check historical examples
+against your current provider and runtime before migrating.
 
 ## Download the schemas
 
@@ -29,7 +28,8 @@ audio-format tuples remain complete choices when replaced.
 
 | Example                                                         | What to inspect                                                      |
 | --------------------------------------------------------------- | -------------------------------------------------------------------- |
-| [Scoped base](/examples/v2/base.yaml)                           | OpenClaw embedded defaults with base origin                          |
+| [Minimal](/examples/v2/minimal.yaml)                            | An empty spec for a host that needs a neutral baseline               |
+| [Scoped base](/examples/v2/base.yaml)                           | Code Mode and Tool Search settings for embedded chat only            |
 | [Generic GPT-5 behavior](/examples/v2/gpt-5-behavior.yaml)      | Complete model guidance, friendly section, and a host-declared class |
 | [Direct GPT leaf](/examples/v2/gpt-5-6-sol.yaml)                | Explicit route-qualified preferences over the generic parent         |
 | [Friendly-off child](/examples/v2/gpt-5-6-sol-no-friendly.yaml) | Suppress one optional section while retaining stable guidance        |
@@ -40,20 +40,31 @@ audio-format tuples remain complete choices when replaced.
 | [Streaming transcription](/examples/v2/openai-stt.yaml)         | Recognition input and segmentation units                             |
 | [Realtime conversation](/examples/v2/openai-realtime.yaml)      | Audio format, turn detection, and response handling                  |
 
-Each download is one resource. A pack stores that resource as `profile.yaml`.
-Install the referenced parent packs too. `extends` is a resource ID, not a path
-for arbitrary filesystem or network access.
+Each download is one resource. For a pack, save it as `profile.yaml` and install
+its parent packs too. For a local example with no parent packs, try
+[resolving the speech and minimal resources](./resolution-v2.md#prepare-once).
 
-The current scoped base and generic GPT examples use the inspected OpenClaw
-revision recorded in their metadata. Other worked provider/runtime resources
-retain historical source attribution and require refresh before migration. The
-native Codex example is not an executed native-session claim.
+## Choose a baseline
+
+The host chooses its fallback profile. The scoped example `openclaw/base`
+requires `openclaw.ai` schema version 1 and restricts every descendant to
+embedded chat. The
+[OpenClaw built-in base](https://github.com/openclaw/openclaw/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/src/agents/model-profiles/base.yml)
+at the linked revision carries optional Tool Search defaults only and has no
+task or runtime constraint. Both resources use the same ID, so loading both into
+one registry fails.
+
+Even on its own, the historical example fails OpenClaw's
+[owner schema](https://github.com/openclaw/openclaw/blob/b63b1e1ee193ce89448550b133dd2cfe26cba503/src/agents/model-profile.ts#L28-L39)
+at that revision. During registry preparation, OpenClaw rejects `codeMode`
+because `embedded.chat.defaults.tools` accepts only `toolSearch`.
 
 ## Inspect inheritance separately from execution
 
-A child can replace an ordinary scalar or list. It can merge declared settings
-fields, replace a complete prompt source, or replace a complete compaction
-strategy. A mode change replaces its task block.
+For the friendly-off example, load the scoped base, generic GPT-5 behavior,
+direct GPT leaf, and friendly-off child. The child sets `interaction_style` to
+`null`. It retains the generic instructions, the leaf's route and capability
+requirements, and the base's required owner.
 
 `requiredOwners` accumulates across ancestry. A child cannot remove an inherited
 obligation. Conflicting versions of the same owner are an error.
