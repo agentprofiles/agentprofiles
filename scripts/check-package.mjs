@@ -9,12 +9,18 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const output = join(root, "dist", "package-proof");
-const bunSource = "821e5c206fb7775ce25ff4e34dc3c7e8a435958e";
+const bunSource = "b63b1e1ee193ce89448550b133dd2cfe26cba503";
+const fixtures = [
+  "v1/valid/domain-extension.yaml",
+  "v1/resolved/registry.json",
+  "v2/valid/base.yaml",
+  "v2/valid/realtime-child.yaml",
+];
 const scratch = await mkdtemp(join(tmpdir(), "agentprofiles-package-"));
 
 function run(command, args, cwd = root) {
@@ -74,6 +80,10 @@ try {
     ".npmrc",
     ".gitignore",
     ".github/workflows/ci.yml",
+    "scripts/check-package.mjs",
+    "scripts/package-consumer.mjs",
+    "scripts/package-consumer.mts",
+    ...fixtures.map((file) => `fixtures/${file}`),
   ];
   run("git", ["diff", "--quiet", headSha, "--", ...packageInputPaths]);
   const packDirectory = join(scratch, "pack");
@@ -89,6 +99,7 @@ try {
     "dist/index.js",
     "dist/index.d.ts",
     "schemas/v1/agent-profile.schema.json",
+    "schemas/v1/registry.schema.json",
     "schemas/v2/agent-profile.schema.json",
     "schemas/v2/registry.schema.json",
     "schemas/v2/resolved-profile.schema.json",
@@ -115,10 +126,12 @@ try {
     join(root, "scripts", "package-consumer.mts"),
     join(consumer, "consumer.mts"),
   );
-  await copyFile(
-    join(root, "fixtures", "v2", "valid", "base.yaml"),
-    join(consumer, "base.yaml"),
-  );
+  for (const file of fixtures) {
+    await copyFile(
+      join(root, "fixtures", file),
+      join(consumer, basename(file)),
+    );
+  }
   await writeFile(
     join(consumer, "tsconfig.json"),
     JSON.stringify({
