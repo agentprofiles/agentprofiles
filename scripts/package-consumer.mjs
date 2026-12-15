@@ -9,6 +9,8 @@ import {
   resolvedAgentProfileV2Schema,
   parseAgentProfileV2Yaml,
   parseAgentProfileYaml,
+  parseAgentProfileRegistryYaml,
+  parseAgentProfileRegistryV2Yaml,
   prepareAgentProfileRegistryV2,
   resolveAgentProfileV2,
   validateAgentProfile,
@@ -36,6 +38,23 @@ const v1 = {
   spec: { common: { thinkingLevel: "low" } },
 };
 assert.equal(validateAgentProfile(v1).spec.common.thinkingLevel, "low");
+const legacy = parseAgentProfileYaml(
+  readFileSync("domain-extension.yaml", "utf8"),
+);
+assert.equal(legacy.extends, "acme/base");
+assert.deepEqual(legacy.spec["example.com"], {
+  mode: "compact",
+  options: { preserveTools: true },
+});
+const legacySource = readFileSync("registry.json", "utf8");
+assert.deepEqual(
+  parseAgentProfileRegistryYaml(legacySource),
+  JSON.parse(legacySource),
+);
+assert.throws(
+  () => parseAgentProfileRegistryV2Yaml(legacySource),
+  AgentProfilesError,
+);
 assert.throws(
   () => parseAgentProfileV2Yaml(JSON.stringify(v1)),
   AgentProfilesError,
@@ -48,7 +67,10 @@ const base = {
   requiredOwners: [{ namespace: "example.com", schemaVersion: 1 }],
   spec: {
     common: {
-      behavior: { chat: { defaults: { generation: { temperature: 0 } } } },
+      behavior: {
+        chat: { defaults: { generation: { temperature: 0 } } },
+        realtime: { mode: "conversation" },
+      },
     },
     "example.com": { schemaVersion: 1, nested: { preserve: false } },
   },
@@ -98,6 +120,34 @@ assert.deepEqual(resolved.requiredOwners, base.requiredOwners);
 assert.ok(Object.isFrozen(resolved.common.behavior.chat));
 assert.ok(Object.isFrozen(prepared.data.registry.profiles));
 assert.ok(!Object.isFrozen(base));
+const realtimeChild = parseAgentProfileV2Yaml(
+  readFileSync("realtime-child.yaml", "utf8"),
+);
+const registrySource = JSON.stringify({
+  schemaVersion: 2,
+  profiles: [base, realtimeChild],
+  bindings: [],
+});
+assert.throws(
+  () => parseAgentProfileRegistryYaml(registrySource),
+  AgentProfilesError,
+);
+const realtime = resolveAgentProfileV2(
+  prepareAgentProfileRegistryV2(
+    parseAgentProfileRegistryV2Yaml(registrySource),
+  ),
+  { task: "realtime" },
+  {
+    fallbackProfileId: "example/base",
+    explicit: { profileId: "example/realtime-child", source: "agent-explicit" },
+  },
+);
+assert.deepEqual(realtime.common.behavior.realtime, {
+  mode: "conversation",
+  voice: "coral",
+});
+assert.equal(realtime.origins["/behavior/realtime/mode"].inherited, true);
+assert.equal(realtime.origins["/behavior/realtime/voice"].inherited, false);
 const embeddedBase = parseAgentProfileV2Yaml(readFileSync("base.yaml", "utf8"));
 const embedded = resolveAgentProfileV2(
   prepareAgentProfileRegistryV2(
