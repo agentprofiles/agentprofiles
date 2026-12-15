@@ -27,9 +27,47 @@ spec:
 
 ## Install
 
+Use Node.js 20 or later with ES modules. The
+[npm package](https://www.npmjs.com/package/agentprofiles) has included both
+format versions since 0.2.0.
+
 ```sh
 npm install agentprofiles
 ```
+
+## Use v2
+
+Choose the parser that matches the document's `apiVersion`. A decision profile
+can request `auto`, `on`, or `off` for reasoning.
+
+```ts
+import { parseAgentProfileV2Yaml } from "agentprofiles";
+
+const profile = parseAgentProfileV2Yaml(`
+apiVersion: agentprofiles.io/v2
+kind: AgentProfile
+metadata:
+  namespace: example
+  name: quick-decision
+appliesTo:
+  tasks: [decision]
+spec:
+  common:
+    behavior:
+      decision:
+        reasoning: "off"
+`);
+
+console.log(profile.spec.common?.behavior?.decision?.reasoning); // off
+```
+
+Parsing validates one resource. Try
+[resolving a registry](docs/resolution-v2.md#prepare-once) with the
+[speech profile](fixtures/v2/valid/openai-tts.yaml) and an
+[empty baseline](fixtures/v2/valid/minimal.yaml). The resolver selects a profile
+and inherits portable fields. The host loads packs and referenced files, checks
+task support, and applies native settings. See the
+[v2 specification](docs/specification-v2.md).
 
 ## Use v1
 
@@ -60,24 +98,10 @@ preserves it unchanged. The consumer that owns the domain validates its fields
 and defines its defaults and inheritance rules.
 
 The v1 API also exports registry parsing, object validation, TypeScript types,
-and JSON Schemas. The v1 entry points do not resolve inheritance or select
-bindings; harness integrations own those operations for v1.
-
-Neither version loads profile packs or reads referenced files. The owning
-harness resolves files and applies native domain settings.
+and JSON Schemas. In v1 the harness selects bindings, resolves inheritance, and
+loads files.
 
 See the [v1 specification](docs/specification.md) for the complete v1 format.
-
-## Version 2
-
-The v2 API requires package version 0.2.0 or later. If that version is not yet
-available from npm, build this source revision. Package versions are separate
-from the `agentprofiles.io/v1` and `agentprofiles.io/v2` format versions.
-
-V2 adds explicit parsing, validation, and decoded-registry resolution alongside
-the unchanged v1 resource API. See
-[the v2 specification](docs/specification-v2.md) for task-specific behavior,
-version separation, and responsibilities that remain with the runtime adapter.
 
 ## License
 

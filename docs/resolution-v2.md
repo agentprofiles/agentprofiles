@@ -10,58 +10,70 @@ The v2 resolver works on decoded resources. It prepares an immutable registry,
 selects one applicable leaf, and resolves its portable fields. Native owner
 sections remain ordered raw data for the owning adapter.
 
-These APIs require package version 0.2.0 or later. If that version is not yet
-available from npm, build the source revision. The host still owns filesystem
-loading, native adapters, credentials, and execution.
-
 ## Prepare once
 
-```ts
-import { prepareAgentProfileRegistryV2 } from "agentprofiles";
+Run `npm install agentprofiles` (v2 APIs require 0.2.0 or later). Save
+[minimal.yaml](/examples/v2/minimal.yaml) and
+[openai-tts.yaml](/examples/v2/openai-tts.yaml) in the working directory. Run
+the snippets in order in one Node.js ES module.
 
-const prepared = prepareAgentProfileRegistryV2(decodedRegistry, {
-  packIdentities: {
-    "example/base": "sha256:immutable-pack-identity",
-  },
+```js
+import { readFileSync } from "node:fs";
+import {
+  parseAgentProfileV2Yaml,
+  prepareAgentProfileRegistryV2,
+  resolveAgentProfileV2,
+} from "agentprofiles";
+
+const profiles = ["minimal.yaml", "openai-tts.yaml"].map((file) =>
+  parseAgentProfileV2Yaml(readFileSync(file, "utf8")),
+);
+const prepared = prepareAgentProfileRegistryV2({
+  schemaVersion: 2,
+  profiles,
+  bindings: [
+    {
+      selector: { canonicalModelId: "gpt-4o-mini-tts" },
+      profileId: "openclaw/openai-tts",
+    },
+  ],
 });
 ```
 
-`decodedRegistry` uses `schemaVersion: 2`. Preparation validates its resources,
-rejects duplicate IDs, missing parents, missing binding targets, cycles, and
-ancestry longer than 32 resources. It accumulates required owners by namespace.
-Conflicting versions are errors. A selected chain with a missing required
-section fails after selection, before handoff. An abstract parent may leave that
-section for a child to supply.
+Preparation validates the registry and rejects duplicate IDs, missing parents,
+missing binding targets, cycles, and ancestry longer than 32 resources. It
+accumulates required owners by namespace. Conflicting versions are errors. A
+selected chain with a missing required section fails after selection, before
+handoff. An abstract parent may leave that section for a child to supply.
 
 Preparation copies the input and freezes the complete snapshot. Later caller
 mutations cannot alter that snapshot. It rejects non-JSON and cyclic data.
 Unknown owner fields remain opaque. The core does not validate their contracts.
 
-A supplied pack identity comes from the host's verified installation state. An
-omitted identity remains unknown. A resource ID is not an invented package
-digest. Preparation reads no files and fetches no remote content.
+The host can pass `{ packIdentities }` as the second argument to preparation,
+mapping profile IDs to verified pack identities. Omitted identities remain
+unknown. Preparation reads no files and fetches no remote content.
 
 ## Select with existing facts
 
-```ts
-import { resolveAgentProfileV2 } from "agentprofiles";
-
+```js
 const result = resolveAgentProfileV2(
   prepared,
   {
-    providerId: "example",
-    canonicalModelId: "example/canonical-model",
-    wireModelId: "provider/Model-1",
-    classes: ["coding"],
-    runtime: "embedded",
-    task: "chat",
+    providerId: "openai",
+    canonicalModelId: "gpt-4o-mini-tts",
+    wireModelId: "gpt-4o-mini-tts",
+    task: "speech-synthesis",
   },
-  {
-    fallbackProfileId: "example/base",
-    baseProfileIds: ["example/base"],
-  },
+  { fallbackProfileId: "example/minimal" },
 );
+console.log(result.profileId, result.common?.behavior?.synthesis?.voice);
 ```
+
+This prints `openclaw/openai-tts coral`. Change only the task to `chat` and the
+speech profile no longer applies. The resolver selects `example/minimal`, which
+supplies no voice. The host chooses the baseline with `fallbackProfileId`. Other
+profiles inherit its fields only if their ancestry includes it.
 
 The host supplies already selected context. The resolver never derives that
 context from profile descriptors. Wire model IDs retain the provider's existing
@@ -77,22 +89,22 @@ trusted size, and baseline. The first eligible tier wins. More than one eligible
 binding in that tier is an error, even when one prefix is longer. Only the
 selected leaf's explicit ancestry contributes behavior.
 
-To pass an explicit choice, the host first resolves its own configuration
-precedence. Then it supplies:
+For an explicit choice, the host first resolves configuration precedence. It can
+then name the profile directly, bypassing automatic bindings.
 
-```ts
-const options = {
-  fallbackProfileId: "example/base",
+```js
+resolveAgentProfileV2(prepared, result.context, {
+  fallbackProfileId: "example/minimal",
   explicit: {
-    profileId: "example/leaf",
+    profileId: "openclaw/openai-tts",
     source: "agent-explicit",
   },
-} as const;
+});
 ```
 
-The other supported explicit source is `defaults-explicit`. An unknown profile,
-false applicability, or unknown required applicability is an error. Explicit
-selection never falls back to another profile.
+With the original speech context this succeeds. With `chat` it throws. The named
+profile must exist, and the context must satisfy its constraints and those of
+every parent. The same rule applies to a `defaults-explicit` choice.
 
 ## Merge portable fields
 
@@ -126,7 +138,7 @@ The result contains:
 | `origins`        | Source profile, base/profile origin, inheritance, and pack identity per field |
 | `requiredOwners` | Cumulative namespace/version obligations                                      |
 | `ownerSections`  | Ordered raw sections with their source origin                                 |
-| `diagnostics`    | Bounded selection reasons, separate from model-facing content                 |
+| `diagnostics`    | Reasons automatic bindings were excluded                                      |
 
 Origin paths are relative to `common`, for example
 `/behavior/chat/defaults/generation/temperature`. Atomic values have one origin

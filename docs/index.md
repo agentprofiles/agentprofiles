@@ -52,15 +52,16 @@ spec:
             text: Follow the requested output format.
 ```
 
-This is an illustrative resource. Its settings remain subject to the selected
-adapter's support and existing explicit user configuration.
+This profile requests low verbosity for chat. The host checks adapter support
+and preserves explicit user settings.
 
 ## Select one profile, follow one chain
 
-1. The host matches profiles against known model and route facts.
-2. An explicit choice or deterministic binding selects one leaf.
-3. The resolver follows that leaf's declared parent chain.
-4. The host checks required owners and capabilities.
+1. The host supplies the model and provider IDs, runtime, and task.
+2. The resolver checks whether an explicit choice applies. For automatic
+   selection it ranks bindings whose selectors and applicability checks pass.
+3. It merges portable fields along the selected profile's parent chain.
+4. The host checks required owners, route conditions, and capabilities.
 5. Native adapters apply the behavior through their existing protocols.
 
 Matching profiles do not become implicit overlays. Equal-tier ambiguity is an
@@ -90,9 +91,10 @@ preserves those sections without defining or merging their fields.
 | v2 reference API   | Task-specific schemas, typed parsing, decoded registry preparation and resolution |
 | A consumer adapter | Native settings, support checks, and lifecycle behavior for its own runtime       |
 
-The v2 reference APIs require package version 0.2.0 or later. If that version is
-not yet available from npm, use a source build. A schema-valid example does not
-establish that every provider or runtime supports its requested behavior.
+Install the [reference library](https://www.npmjs.com/package/agentprofiles)
+with `npm install agentprofiles`. Version 0.2.0 introduced the v2 APIs.
+[Resolve a speech profile](./resolution-v2.md#prepare-once) to see how the task
+affects selection without making a provider request.
 
 - [v1 specification](./specification.md)
 - [v2 specification](./specification-v2.md)
